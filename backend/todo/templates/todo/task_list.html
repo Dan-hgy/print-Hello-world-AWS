@@ -25,6 +25,15 @@
             cursor: pointer;
         }
 
+        a {
+            padding: 6px 10px;
+            margin: 4px;
+            display: inline-block;
+            text-decoration: none;
+            border: 1px solid #333;
+            color: #333;
+        }
+
         ul {
             list-style-type: none;
             padding: 0;
@@ -39,32 +48,80 @@
             margin-bottom: 5px;
         }
 
-        .stats {
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+            background-color: #e8e8e8;
+        }
+
+        .delete {
+            color: red;
+            border-color: red;
+        }
+
+        .dashboard {
             display: flex;
-            justify-content: space-around;
-            margin-top: 20px;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            flex: 1;
+            background: white;
+            padding: 12px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        .card strong {
+            display: block;
+            font-size: 22px;
+            margin-top: 5px;
         }
     </style>
 </head>
 
 <body>
     <h2>רשימת המשימות שלי (מתוך MySQL ב-Docker)</h2>
-    <div class="stats">
-        <p>total {{ total_tasks }}</p>
-        <!-- <p>completed {{ completed_tasks }}</p> -->
-        <p>open {{ open_tasks }}</p>
-        <form method="POST">
+    <div class="dashboard">
+        <div class="card">
+            סה"כ משימות
+            <strong>{{ total_tasks }}</strong>
+        </div>
+
+        <div class="card">
+            בוצעו
+            <strong>{{ completed_tasks }}</strong>
+        </div>
+
+        <div class="card">
+            פתוחות
+            <strong>{{ open_tasks }}</strong>
+        </div>
     </div>
-    {% csrf_token %}
-    <input type="text" name="title" placeholder="הקלידו משימה חדשה..." required>
-    <button type="submit">הוסף</button>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="הקלידו משימה חדשה..." required>
+        <button type="submit">הוסף</button>
     </form>
     <ul>
         {% for task in tasks %}
-        <li>{{ task.title }} <small>({{ task.created_at|date:"H:i" }})</small>
-            <a href="{% url 'toggle_task' task.id %}">complete</a>
-            <a href="{% url 'delete_task' task.id %}"
-                onclick="return confirm(' Are you sure you want to delete this task?')">Delete</a>
+        <li class="{% if task.completed %}completed{% endif %}">
+            {{ task.title }}
+            <small>({{ task.created_at|date:"H:i" }})</small>
+
+            <br><br>
+
+            <a href="{% url 'toggle_task' task.id %}">
+                {% if task.completed %}
+                סמן פתוח
+                {% else %}
+                סמן בוצע
+                {% endif %}
+            </a>
+            <a class="delete" href="{% url 'delete_task' task.id %}">
+                מחק
+            </a>
         </li>
         {% empty %}
         <li>אין משימות ברשימה כרגע.</li>
